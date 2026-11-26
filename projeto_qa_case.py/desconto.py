@@ -27,4 +27,4 @@ else:
      print("Que bom que você voltou, agora podemos iniciar uma nova contagem para conquistar a promo treina junto") # type: ignore
 
   if resposta == "não": 
-     print("ahh, que pena, ainda te esperamos por aqui!")
+     print("ahh, que pena, ainda te esperamos por aqui!") #type: ignore 
