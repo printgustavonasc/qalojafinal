@@ -1,0 +1,3 @@
+﻿ct,produto,status,evidencia
+CT-04,Produto Negativo 1796257159,ERRO (TimeoutException),evidencias/CT-04.png
+CT-05,Produto Valido 1796257159,ERRO (TimeoutException),evidencias/CT-05.png
