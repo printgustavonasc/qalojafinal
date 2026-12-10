@@ -1,0 +1,27 @@
+{
+  "http": 200,
+  "quantidade": 2,
+  "contratoValido": true,
+  "produtos": [
+    {
+      "idprodutos": "[suprimido]",
+      "name": "[suprimido]",
+      "description": "Produto de teste QA",
+      "price": "99.90",
+      "category": "Roupas",
+      "shipment": "15.00",
+      "image": "[suprimido]",
+      "idusuario": "[suprimido]"
+    },
+    {
+      "idprodutos": "[suprimido]",
+      "name": "[suprimido]",
+      "description": "Produto de teste QA",
+      "price": "-50.00",
+      "category": "Roupas",
+      "shipment": "15.00",
+      "image": "[suprimido]",
+      "idusuario": "[suprimido]"
+    }
+  ]
+}

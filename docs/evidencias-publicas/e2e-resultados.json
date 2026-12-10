@@ -1,0 +1,44 @@
+[
+  {
+    "caso": "E2E-LOGIN",
+    "status": "PASS",
+    "detalhe": "Painel administrativo exibido após login",
+    "evidencia": "[captura preservada localmente]"
+  },
+  {
+    "caso": "E2E-LISTAGEM",
+    "status": "FAIL",
+    "detalhe": "GET / HTTP 403; sucesso HTTP isolado não comprova renderização",
+    "evidencia": "[captura preservada localmente]"
+  },
+  {
+    "caso": "E2E-CADASTRO",
+    "status": "FAIL",
+    "detalhe": "POST / HTTP 403; toast de erro: True; persistência não verificada",
+    "evidencia": "[captura preservada localmente]"
+  },
+  {
+    "caso": "E2E-PRECO-NEGATIVO",
+    "status": "BLOCKED",
+    "detalhe": "POST / HTTP 403; toast de erro: True; persistência não verificada",
+    "evidencia": "[captura preservada localmente]"
+  },
+  {
+    "caso": "E2E-BUSCA",
+    "status": "BLOCKED",
+    "detalhe": "Listagem autenticada rejeitada; registros indisponíveis para interação",
+    "evidencia": null
+  },
+  {
+    "caso": "E2E-EDICAO",
+    "status": "BLOCKED",
+    "detalhe": "Listagem autenticada rejeitada; registros indisponíveis para interação",
+    "evidencia": null
+  },
+  {
+    "caso": "E2E-EXCLUSAO",
+    "status": "BLOCKED",
+    "detalhe": "Listagem autenticada rejeitada; registros indisponíveis para interação",
+    "evidencia": null
+  }
+]

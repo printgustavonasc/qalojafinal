@@ -1,0 +1,54 @@
+[
+  {
+    "id": "UC02-01",
+    "cenario": "Cadastro válido",
+    "status": "PENDENTE DE PERSISTÊNCIA",
+    "http": 200,
+    "resposta": "Produto cadastrado com sucesso!"
+  },
+  {
+    "id": "UC02-02",
+    "cenario": "Preço negativo",
+    "status": "INCONCLUSIVO",
+    "http": 200,
+    "resposta": "Produto cadastrado com sucesso!"
+  },
+  {
+    "id": "UC02-03",
+    "cenario": "Preço não numérico",
+    "status": "FAIL",
+    "http": 500,
+    "resposta": {
+      "error": "Erro ao fazer login"
+    }
+  },
+  {
+    "id": "UC02-04",
+    "cenario": "Nome ausente",
+    "status": "FAIL",
+    "http": 500,
+    "resposta": {
+      "error": "Erro ao fazer login"
+    }
+  },
+  {
+    "id": "UC02-06",
+    "cenario": "Persistência de preço negativo",
+    "status": "FAIL",
+    "http": 200,
+    "resposta": {
+      "produtoEncontrado": true,
+      "preco": "-50.00"
+    }
+  },
+  {
+    "id": "UC02-05",
+    "cenario": "Persistência do produto válido",
+    "status": "PASS",
+    "http": 200,
+    "resposta": {
+      "listagemValida": true,
+      "produtoEncontrado": true
+    }
+  }
+]

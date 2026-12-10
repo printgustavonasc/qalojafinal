@@ -1,0 +1,44 @@
+# Dependências
+node_modules/
+.venv/
+venv/
+
+# Cache Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Variáveis de ambiente e credenciais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Relatórios brutos potencialmente sensíveis
+relatorios/
+*.har
+
+# Evidências pendentes de revisão
+evidencias/
+
+# Configurações locais
+.vscode/
+.idea/
+.DS_Store
+
+# Outros arquivos locais e saídas antigas
+.aws/
+.agents/
+.codex/
+.mypy_cache/
+.ruff_cache/
+*.pyo
+*.log
+.DS_Store?
+.npm/
+*.postman_environment.json
+*.postman_globals.json
+/relatorio*.html
+/report*.html
+/resultado_ct04_ct05.csv
