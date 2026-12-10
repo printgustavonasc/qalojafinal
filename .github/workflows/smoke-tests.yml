@@ -1,0 +1,41 @@
+name: Smoke Tests - Joga Junto API
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Executar Health Check
+        run: |
+          mkdir -p relatorios
+          ./node_modules/.bin/newman run JogaJunto_Smoke_Tests.postman_collection.json \
+            --folder "01 - Health Check" \
+            --timeout-request 15000 \
+            --reporter-htmlextra-skipSensitiveData \
+            -r cli,htmlextra \
+            --reporter-htmlextra-export relatorios/health-check.html
+
+      - name: Salvar relatório
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-health-check
+          path: relatorios/health-check.html

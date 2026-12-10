@@ -1,0 +1,757 @@
+{
+  "info": {
+    "name": "Joga Junto API - Smoke Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Tempo de resposta < 3s', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+          "pm.test('Sem erro 5xx', () => pm.expect(pm.response.code).to.be.below(500));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://apipf.jogajuntoinstituto.org"
+    },
+    {
+      "key": "auth_prefix",
+      "value": "Bearer "
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "senha",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "produto_nome",
+      "value": ""
+    },
+    {
+      "key": "produtoId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Health Check",
+      "item": [
+        {
+          "name": "API-001 - API disponível",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('API-001: status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Autenticação",
+      "item": [
+        {
+          "name": "AUTH-003 - Registro válido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{senha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('email', 'teste_' + Date.now() + '@example.com');",
+                  "pm.collectionVariables.unset('token');",
+                  "pm.collectionVariables.unset('produtoId');",
+                  "pm.collectionVariables.set('senha', 'Qa!9-' + pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('AUTH-003: registro OK (200/201)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "pm.test('AUTH-003: retorna msg', () => pm.expect(pm.response.json()).to.have.property('msg'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AUTH-004 - Registro com e-mail duplicado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{senha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('AUTH-004: rejeita e-mail duplicado (400/409/422)', () => pm.expect(pm.response.code).to.be.oneOf([400, 409, 422]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AUTH-005 - Registro sem senha",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"semsenha_{{$timestamp}}@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('AUTH-005: rejeita body incompleto (400/422)', () => pm.expect(pm.response.code).to.be.oneOf([400, 422]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AUTH-001 - Login válido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{senha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('AUTH-001: login 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('AUTH-001: retorna token', () => pm.expect(j.token).to.be.a('string').and.not.empty);",
+                  "pm.test('AUTH-001: retorna dados do usuário', () => { pm.expect(j.user).to.have.property('idusuarios'); pm.expect(j.user.email).to.eql(pm.collectionVariables.get('email')); });",
+                  "if (pm.response.code === 200 && typeof j.token === 'string' && j.token) pm.collectionVariables.set('token', j.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AUTH-002 - Login com senha errada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"senha_errada_123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('AUTH-002: rejeita senha errada (400/401/403)', () => pm.expect(pm.response.code).to.be.oneOf([400, 401, 403]));",
+                  "pm.test('AUTH-002: não vaza token', () => pm.expect(pm.response.text()).to.not.include('\"token\"'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AUTH-006 - Login com usuário inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"naoexiste_{{$timestamp}}@example.com\",\n  \"password\": \"qualquer123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('AUTH-006: rejeita usuário inexistente (400/401/403/404)', () => pm.expect(pm.response.code).to.be.oneOf([400, 401, 403, 404]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Produtos",
+      "item": [
+        {
+          "name": "PROD-005 - Listar sem token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('PROD-005: bloqueia acesso sem token (401/403)', () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PROD-006 - Criar sem token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": []
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "x",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "x",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "category",
+                  "value": "x",
+                  "type": "text"
+                },
+                {
+                  "key": "shipment",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": "fixtures/produto.png"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('PROD-006: bloqueia criação sem token (401/403)', () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PROD-002 - Criar produto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{auth_prefix}}{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": []
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "{{produto_nome}}",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Criado pela automação",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "10.50",
+                  "type": "text"
+                },
+                {
+                  "key": "category",
+                  "value": "teste",
+                  "type": "text"
+                },
+                {
+                  "key": "shipment",
+                  "value": "5.00",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": "fixtures/produto.png"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset('produtoId');",
+                  "pm.collectionVariables.set('produto_nome', 'Produto Teste ' + Date.now());",
+                  "if (!pm.collectionVariables.get('token')) {",
+                  "    console.warn('Cenário pulado por falta de token ou ID da massa.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    pm.variables.set('token', pm.collectionVariables.get('token'));",
+                  "    pm.variables.set('auth_prefix', pm.collectionVariables.get('auth_prefix'));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('PROD-002: produto criado (200/201)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PROD-001 - Listar e localizar produto criado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{auth_prefix}}{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": []
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('token')) {",
+                  "    console.warn('Cenário pulado por falta de token ou ID da massa.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    pm.variables.set('token', pm.collectionVariables.get('token'));",
+                  "    pm.variables.set('auth_prefix', pm.collectionVariables.get('auth_prefix'));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('PROD-001: status 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test('PROD-001: retorna array', () => pm.expect(lista).to.be.an('array'));",
+                  "const matches = Array.isArray(lista) && pm.response.code === 200 ? lista.filter(x => x?.name === pm.collectionVariables.get('produto_nome')) : [];",
+                  "const p = matches.length === 1 ? matches[0] : undefined;",
+                  "pm.test('PROD-001: produto criado aparece na lista', () => pm.expect(p, 'produto não encontrado').to.exist);",
+                  "pm.test('PROD-001: campos esperados', () => { ['idprodutos','name','description','price','category','shipment','idusuario'].forEach(c => pm.expect(p).to.have.property(c)); });",
+                  "if (p && /^[1-9]\\d*$/.test(String(p.idprodutos))) pm.collectionVariables.set('produtoId', p.idprodutos);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PROD-007 - Excluir sem token",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/{{produtoId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "{{produtoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(String(pm.collectionVariables.get('produtoId')))) {",
+                  "    console.warn('Cenário pulado por falta de token ou ID da massa.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    pm.variables.set('produtoId', pm.collectionVariables.get('produtoId'));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('PROD-007: bloqueia exclusão sem token (401/403)', () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PROD-003 - Excluir produto",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{auth_prefix}}{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/{{produtoId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "{{produtoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('token') || !/^[1-9]\\d*$/.test(String(pm.collectionVariables.get('produtoId')))) {",
+                  "    console.warn('Cenário pulado por falta de token ou ID da massa.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    pm.variables.set('token', pm.collectionVariables.get('token'));",
+                  "    pm.variables.set('auth_prefix', pm.collectionVariables.get('auth_prefix'));",
+                  "    pm.variables.set('produtoId', pm.collectionVariables.get('produtoId'));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('PROD-003: excluído (200/204)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PROD-008 - Produto sumiu da lista",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{auth_prefix}}{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": []
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('token')) {",
+                  "    console.warn('Cenário pulado por falta de token ou ID da massa.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    pm.variables.set('token', pm.collectionVariables.get('token'));",
+                  "    pm.variables.set('auth_prefix', pm.collectionVariables.get('auth_prefix'));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('PROD-008: produto excluído não aparece mais', () => pm.expect(pm.response.json().some(x => x.idprodutos == pm.collectionVariables.get('produtoId'))).to.be.false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PROD-004 - Excluir ID inexistente",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{auth_prefix}}{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/{{produtoId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "{{produtoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('token') || !/^[1-9]\\d*$/.test(String(pm.collectionVariables.get('produtoId')))) {",
+                  "    console.warn('Cenário pulado por falta de token ou ID da massa.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    pm.variables.set('token', pm.collectionVariables.get('token'));",
+                  "    pm.variables.set('auth_prefix', pm.collectionVariables.get('auth_prefix'));",
+                  "    pm.variables.set('produtoId', pm.collectionVariables.get('produtoId'));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('PROD-004: ID inexistente retorna 400/404', () => pm.expect(pm.response.code).to.be.oneOf([400, 404]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

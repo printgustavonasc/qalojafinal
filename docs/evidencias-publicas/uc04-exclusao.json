@@ -1,0 +1,24 @@
+[
+  {
+    "cenario": "Exclusão e persistência",
+    "produtoId": "[suprimido]",
+    "http": 200,
+    "body": "\"Produto deletado com sucesso!\"",
+    "removido": true,
+    "status": "PASS"
+  },
+  {
+    "cenario": "Exclusão e persistência",
+    "produtoId": "[suprimido]",
+    "http": 200,
+    "body": "\"Produto deletado com sucesso!\"",
+    "removido": true,
+    "status": "PASS"
+  },
+  {
+    "cenario": "Excluir produto já removido",
+    "http": 200,
+    "body": "\"Produto deletado com sucesso!\"",
+    "status": "REVISAR CONTRATO"
+  }
+]

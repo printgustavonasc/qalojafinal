@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Newman — autenticacao</title></head>
+<body>
+<h1>Newman — autenticacao</h1>
+<p>Extrato do relatório histórico. Dados de requisição e resposta foram omitidos.</p>
+<p>Asserções registradas: 22. Asserções reprovadas: 5.</p>
+<table>
+<thead><tr><th>Cenário</th><th>Asserção</th><th>Aprovada</th><th>Reprovada</th><th>Ignorada</th></tr></thead>
+<tbody>
+<tr><td>AUTH-003 - Registro válido</td><td>Tempo de resposta &lt; 3s</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>AUTH-003 - Registro válido</td><td>Sem erro 5xx</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>AUTH-003 - Registro válido</td><td>AUTH-003: registro OK (200/201)</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>AUTH-003 - Registro válido</td><td>AUTH-003: retorna msg</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>AUTH-004 - Registro com e-mail duplicado</td><td>Tempo de resposta &lt; 3s</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>AUTH-004 - Registro com e-mail duplicado</td><td>Sem erro 5xx</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>AUTH-004 - Registro com e-mail duplicado</td><td>AUTH-004: rejeita e-mail duplicado (400/409/422)</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>AUTH-005 - Registro sem senha</td><td>Tempo de resposta &lt; 3s</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>AUTH-005 - Registro sem senha</td><td>Sem erro 5xx</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>AUTH-005 - Registro sem senha</td><td>AUTH-005: rejeita body incompleto (400/422)</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>AUTH-001 - Login válido</td><td>Tempo de resposta &lt; 3s</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>AUTH-001 - Login válido</td><td>Sem erro 5xx</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>AUTH-001 - Login válido</td><td>AUTH-001: login 200</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>AUTH-001 - Login válido</td><td>AUTH-001: retorna token</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>AUTH-001 - Login válido</td><td>AUTH-001: retorna dados do usuário</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>AUTH-002 - Login com senha errada</td><td>Tempo de resposta &lt; 3s</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>AUTH-002 - Login com senha errada</td><td>Sem erro 5xx</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>AUTH-002 - Login com senha errada</td><td>AUTH-002: rejeita senha errada (400/401/403)</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>AUTH-002 - Login com senha errada</td><td>AUTH-002: não vaza token</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>AUTH-006 - Login com usuário inexistente</td><td>Tempo de resposta &lt; 3s</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>AUTH-006 - Login com usuário inexistente</td><td>Sem erro 5xx</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>AUTH-006 - Login com usuário inexistente</td><td>AUTH-006: rejeita usuário inexistente (400/401/403/404)</td><td>0</td><td>1</td><td>0</td></tr>
+</tbody>
+</table>
+</body>
+</html>
